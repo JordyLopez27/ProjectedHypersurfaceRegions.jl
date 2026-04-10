@@ -1,20 +1,26 @@
 
-# Computing complements of real hypersurfaces using pseudowitness sets
+# ProjectedHypersurfaceRegions.jl
 
-This repository contains code for the project _Computing complements of real hypersurfaces using pseudowitness sets_ by Paul Breiding, John Cobb, Aviva K Englander, Nayda Farnsworth, Jon Hauenstein, Oskar Henriksson, David Johnson, Jordy Lopez Garcia, and Deepak Mundayur.
+This repository implements "numerical elimination" techniques for representing, and computing the complement of, real hypersurfaces that arise through projection of a known variety.
+
+It is based on the paper [Elimination Without Eliminating: Computing Complements of Real Hypersurfaces Using Pseudo-Witness Sets](https://arxiv.org/abs/2601.04383) by Paul Breiding, John Cobb, Aviva Englander, Nayda Farnsworth, Jon Hauenstein, Oskar Henriksson, David Johnson, Jordy Lopez Garcia, and Deepak Mundayur.
 
 ## Installation
 
-You can install the package directly from the github repository:
+You can install the package directly from the github repository as follows:
 
 ```julia-repl
 julia> using Pkg
 julia> Pkg.add(url="https://github.com/oskarhenriksson/ProjectedHypersurfaceRegions.jl")
 ```
 
+For now, you instead have to download the package manually (either using Git, or by manually downloading it by clicking the green `Code` button at the top of the GitHub page and selecting `Download ZIP`). 
+
 ## Examples of usage
 
-We load the package in a Julia session by running the following command:
+First of all, make sure that you have activated a Julia environment where the package is added. 
+
+You can then load the package in a Julia session by running the following command:
 
 ```julia-repl
 julia> using ProjectedHypersurfaceRegions

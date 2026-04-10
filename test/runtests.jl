@@ -2,7 +2,7 @@ using Pkg
 Pkg.activate(joinpath(@__DIR__, ".."))
 Pkg.instantiate()
 
-using Test, Random, ProjectedHypersurfaceRegions, LinearAlgebra
+using Test, Random, ProjectedHypersurfaceRegions, LinearAlgebra, Logging
 
 
 
@@ -92,7 +92,7 @@ end
     MS, H, S0, rhs0, k = ProjectedHypersurfaceRegions._setup_monodromy_solver(∇r)
     S0, new_pts = ProjectedHypersurfaceRegions._expand_start_solutions(
         ∇r, H, S0, rhs0, k;
-        start_grid_width = 7,
+        start_grid_width = 10,
         start_grid_stepsize = 1,
     )
     @test length(S0) >= 5 # should find at least five new points (one for each local maximum)
@@ -103,6 +103,20 @@ end
     options = MonodromyOptions(target_solutions_count = 2)
     pts, res0, mon_res = critical_points(r, start_grid_width=0, options=options)    
     @test all(norm.(∇r_symbolic.(solutions(res0))) .< 1e-12)
+
+    pl = generate_plot(
+        r,
+        [[0.0, 0.0]],
+        [[1]],
+        [0];
+        h = (a, b) -> a^2 - 4 * b,
+        root_counting_system = System([x^2 + a * x + b], variables = [x], parameters = [a; b]),
+        annotate_root_counts = true,
+        contour_stepsize = 0.5,
+        xlims = (-1.0, 1.0),
+        ylims = (-1.0, 1.0),
+    )
+    @test !isnothing(pl)
 
 end;
 
@@ -143,6 +157,35 @@ end;
     @test all(norm.(∇r_symbolic.(solutions(res0))) .< 1e-12)
 
 end;
+
+
+@testset "Two discriminants" begin
+    
+    @var a b x z
+    F1 = System([x^3 + a * x^2 + b * x + 1; 3 * x^2 + 2 * a * x + b], variables=[a, b, x])
+    h1 = ProjectedHypersurface(F1, [a; b])
+    F2 = System([z^2 + a * z - b; 2*z + a], variables=[a, z, b])
+    h2 = ProjectedHypersurface(F2, [a; b])
+    c = [7, 3]
+    r = RoutingFunction([h1, h2]; c=c);
+    ∇r = RoutingGradient(r)
+
+    e = denominator_exponent(r)
+    @test e == 4
+
+    # Test evaluation
+    h_symbolic = (-a^2 - 4*b)*(4*a^3 - a^2*b^2 - 18*a*b + 4*b^3 + 27)
+    r_symbolic = h_symbolic/((a - c[1])^2 + (b - c[2])^2 + 1)^e
+    ∇r_symbolic = System(differentiate(log(r_symbolic), [a, b]), variables=[a, b]) |> fixed
+    p0 = [1, 3]
+    @test norm(∇r(p0) - ∇r_symbolic(p0)) < 1e-12
+
+    # Check critical points
+    options = MonodromyOptions(target_solutions_count = 2)
+    pts, res0, mon_res = critical_points(r, start_grid_width=0, options=options)   
+    @test all(norm.(∇r_symbolic.(solutions(res0))) .< 1e-12)
+
+end
 
 @testset "Kuramoto discriminant" begin
     
@@ -214,8 +257,13 @@ end;
     Random.seed!(1234)
     @var a b x
     F = System([(x - a) * (x - b); 2 * x - (a + b)], variables=[a, b, x])
-    @test_logs match_mode = :any (:warn, "Irreducible component of higher multiplicity detected in the incidence variety.") begin
+    PseudoWitnessSet(F, 2) 
+    Logging.with_logger(Test.TestLogger(; min_level=Logging.Debug)) do
+        logger = Logging.current_logger()
         PseudoWitnessSet(F, 2)
+        @test any(r -> r.level == Logging.Warn &&
+                       contains(r.message, "Irreducible component of higher multiplicity detected in the incidence variety."),
+                  logger.logs)
     end
 end
 
