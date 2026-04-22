@@ -114,6 +114,9 @@ The code relies on the following Julia packages:
 
 
 ## Documentation: Output
+```@docs
+PseudoWitnessSet
+```
 
 ## Documentation: Main functions
 
