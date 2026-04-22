@@ -3,4 +3,4 @@
 .vscode/
 
 # Don't track figures
-figures/
+figures/docs/build/
