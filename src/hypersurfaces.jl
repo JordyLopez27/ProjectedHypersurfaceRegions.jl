@@ -1,4 +1,7 @@
 export ProjectedHypersurface, evaluate, gradient, hessian, degree
+@doc raw"""
+struct to store
+"""
 struct ProjectedHypersurface{TC} <: HC.AbstractSystem
     PWS::PseudoWitnessSet
     projection_vars::Vector{HC.Variable}
