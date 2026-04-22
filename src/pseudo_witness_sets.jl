@@ -69,6 +69,9 @@ function PseudoWitnessSet(
     PseudoWitnessSet(F, k, L, Wt, EndgameTracker(tracker), track_report)
 end
 
+@doc raw"""
+Test
+"""
 witness_points(PWS::PseudoWitnessSet) = [w[1:end-1] for w in PWS.Wt]
 
 function track!(u::Vector, PWS::PseudoWitnessSet, p)
