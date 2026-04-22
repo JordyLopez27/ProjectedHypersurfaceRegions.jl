@@ -74,6 +74,12 @@ Test
 """
 witness_points(PWS::PseudoWitnessSet) = [w[1:end-1] for w in PWS.Wt]
 
+
+@doc raw"""
+ u vector of complex intersection points 
+    PWS pseudowitness set
+    p target point for homotopy
+"""
 function track!(u::Vector, PWS::PseudoWitnessSet, p)
     tracker = PWS.tracker
     target_parameters!(tracker, p)
