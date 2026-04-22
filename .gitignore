@@ -4,3 +4,6 @@
 
 # Don't track figures
 figures/docs/build/
+example_quadratic.pdf
+examples/three_RPR_case1.jl
+using
